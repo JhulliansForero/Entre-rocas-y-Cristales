@@ -26,7 +26,7 @@ export default function Profile() {
   }, [user])
 
   useEffect(() => {
-    getReservations()
+    getReservations({ mine: 1 })
       .then(r => setReservations(r.data.results ?? r.data))
       .catch(() => {})
       .finally(() => setLoadingRes(false))
@@ -59,12 +59,12 @@ export default function Profile() {
 
   return (
     <div style={{ background: 'var(--color-cream)', minHeight: '100vh' }}>
-      <div className="rg-px" style={{ maxWidth: 1100, margin: '0 auto', paddingTop: 56, paddingBottom: 0 }}>
+      <div className="rg-px" style={{ maxWidth: 1100, margin: '0 auto', paddingTop: 56, paddingBottom: 72 }}>
 
         {/* Header */}
         <SectionEyebrow>Mi cuenta</SectionEyebrow>
         <h1 className="font-display" style={{ fontSize: 'clamp(36px, 4vw, 52px)', margin: '12px 0 40px' }}>
-          Mi <span className="font-display-i" style={{ color: 'var(--color-moss)' }}>perfil</span>
+          Mi perfil
         </h1>
 
         <div className="rg-profile-layout">
@@ -77,7 +77,7 @@ export default function Profile() {
               {/* Avatar */}
               <div style={{
                 width: 72, height: 72, borderRadius: '50%',
-                background: 'linear-gradient(135deg, var(--color-forest), var(--color-moss))',
+                background: 'var(--color-forest)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 marginBottom: 16,
               }}>
@@ -173,7 +173,7 @@ export default function Profile() {
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 {active.length > 0 && (
-                  <p style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '.12em', color: 'var(--color-faint)', fontFamily: 'var(--font-body)', fontWeight: 700 }}>
+                  <p style={{ fontSize: 11, color: 'var(--color-faint)', fontFamily: 'var(--font-body)', fontWeight: 700 }}>
                     Próximas
                   </p>
                 )}
@@ -182,7 +182,7 @@ export default function Profile() {
                 ))}
 
                 {past.length > 0 && (
-                  <p style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '.12em', color: 'var(--color-faint)', fontFamily: 'var(--font-body)', fontWeight: 700, marginTop: 12 }}>
+                  <p style={{ fontSize: 11, color: 'var(--color-faint)', fontFamily: 'var(--font-body)', fontWeight: 700, marginTop: 12 }}>
                     Historial
                   </p>
                 )}
@@ -201,7 +201,7 @@ export default function Profile() {
       {cancelId && (
         <div style={{
           position: 'fixed', inset: 0, zIndex: 50,
-          background: 'rgba(47,62,28,.55)',
+          background: 'rgba(23,24,26,.6)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           padding: '0 16px',
         }}>

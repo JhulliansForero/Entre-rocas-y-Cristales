@@ -13,7 +13,7 @@ export default function StatusPill({ status }) {
       background: c.bg, color: c.color,
       border: `1px solid ${c.border}`,
       fontSize: 11, fontFamily: 'var(--font-body)', fontWeight: 700,
-      letterSpacing: '.04em', whiteSpace: 'nowrap',
+      whiteSpace: 'nowrap',
     }}>
       {c.label}
     </span>

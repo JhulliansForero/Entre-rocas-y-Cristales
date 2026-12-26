@@ -1,44 +1,44 @@
 [
   {
     "model": "cabins.cabin",
-    "pk": "la-gruta",
+    "pk": "casa-de-cristal",
     "fields": {
-      "name": "La Gruta",
-      "short_name": "La Gruta",
-      "tagline": "Duerme dentro de la roca viva",
-      "description": "Una experiencia única en el mundo: dormir en el interior de una antigua mina excavada en la roca viva de la montaña boyacense. La Gruta mantiene una temperatura constante y fresca gracias a sus paredes de piedra natural. En su interior encontrarás 1 cama doble, baño privado y una imponente tina tallada en piedra. El desayuno americano llega cada mañana: huevos campesinos, frutas de temporada, pan artesanal y café de origen boyacense. Al despertar, la luz que entra por la puerta de la cueva convierte el amanecer en algo completamente mágico.",
-      "location": "Mina excavada · Ráquira · Boyacá",
+      "name": "La Casa de Cristal",
+      "short_name": "La Casa de Cristal",
+      "tagline": "Vista de 360° desde lo alto de la finca",
+      "description": "Una habitación de vidrio y madera con vista de 360° al paisaje de Ráquira. Es el lugar para ver el amanecer desde la cama y quedarse despierto mirando las estrellas. Tiene baño privado.",
+      "location": "En lo alto · Ráquira · Boyacá",
       "capacity": 2,
       "bedrooms": 1,
       "bathrooms": 1,
       "size_sqm": 20,
-      "price_per_night": "390000.00",
-      "main_image": "cabins/main/346821823.jpg",
-      "photo_url": "",
-      "accent_color": "#4a6650",
-      "tint": "rgba(74,102,80,.08)",
-      "rating": "4.90",
-      "reviews_count": 87,
+      "price_per_night": "350000.00",
+      "price_per_person": false,
+      "main_image": "",
+      "photo_url": "/fotos/cristal.jpg",
+      "accent_color": "#2467ae",
+      "tint": "",
+      "rating": "5.00",
+      "reviews_count": 0,
       "amenities": [
-        "1 cama doble",
-        "Tina tallada en piedra",
+        "Vista de 360°",
+        "Desayuno incluido",
+        "Caminata ecológica incluida",
+        "Fogata incluida",
         "Baño privado",
-        "Agua caliente 24 h",
-        "Desayuno americano incluido",
-        "Ropa de cama y toallas",
-        "Vistas al amanecer desde la entrada",
         "WiFi gratuito",
-        "Parking gratuito",
+        "Parqueadero gratuito",
         "Se admiten mascotas"
       ],
       "experiences": [
-        "Observación de estrellas nocturna",
-        "Caminata a la cascada",
-        "Tour de minerales y cristales",
-        "Meditación al amanecer en la cueva",
-        "Senderismo por la montaña"
+        "Caminata a la cascada El Salto de la Foca",
+        "Fogata al aire libre o en chimenea",
+        "Senderismo por la finca y visita a los caballos",
+        "Taller de pintura",
+        "Ciclomontañismo (trae tu bici)"
       ],
       "is_available": true,
+      "order": 1,
       "created_at": "2024-01-01T00:00:00Z",
       "updated_at": "2024-01-01T00:00:00Z"
     }
@@ -47,143 +47,191 @@
     "model": "cabins.cabin",
     "pk": "casa-del-arbol",
     "fields": {
-      "name": "Casa del Árbol",
-      "short_name": "Casa del Árbol",
-      "tagline": "Entre ramas y nubes, tu refugio en las alturas",
-      "description": "Construida entre los brazos de un pino centenario, la Casa del Árbol es el alojamiento más especial del hotel. Sube por la escalera rústica y entra a tu nido personal: 1 cama doble rodeada de ventanas con vista directa al bosque de pinos. Por la noche, el suave movimiento del árbol y el canto de los pájaros se convierten en tu arrullo. El balcón natural entre las ramas te conecta con el bosque como ningún otro lugar. Incluye desayuno americano y acceso a todos los senderos del hotel.",
-      "location": "Bosque de pinos · Ráquira · Boyacá",
+      "name": "La Casa del Árbol",
+      "short_name": "La Casa del Árbol",
+      "tagline": "Una habitación de madera en las ramas de un pino",
+      "description": "Se sube por una escalera de madera hasta una habitación construida en las ramas de un árbol, con ventanas en los costados y un balcón entre las hojas. Aquí el despertador son los pájaros. Tiene baño privado.",
+      "location": "En las ramas · Ráquira · Boyacá",
       "capacity": 2,
       "bedrooms": 1,
       "bathrooms": 1,
       "size_sqm": 18,
-      "price_per_night": "340000.00",
-      "main_image": "cabins/main/424731102.jpg",
-      "photo_url": "",
-      "accent_color": "#7a6a55",
-      "tint": "rgba(122,106,85,.08)",
-      "rating": "4.95",
-      "reviews_count": 124,
+      "price_per_night": "350000.00",
+      "price_per_person": false,
+      "main_image": "",
+      "photo_url": "/fotos/arbol.jpg",
+      "accent_color": "#24402f",
+      "tint": "",
+      "rating": "5.00",
+      "reviews_count": 0,
       "amenities": [
+        "Balcón entre las ramas",
         "1 cama doble",
+        "Desayuno incluido",
+        "Caminata ecológica incluida",
+        "Fogata incluida",
         "Baño privado",
-        "Agua caliente",
-        "Desayuno americano incluido",
-        "Balcón natural entre las ramas",
-        "Vista directa al bosque de pinos",
-        "Ropa de cama y toallas",
         "WiFi gratuito",
-        "Parking gratuito",
+        "Parqueadero gratuito",
         "Se admiten mascotas"
       ],
       "experiences": [
-        "Avistamiento de aves al amanecer",
-        "Caminata por el bosque de pinos",
-        "Visita al Árbol de los Sueños",
-        "Observación de estrellas",
-        "Tours a pie guiados"
+        "Caminata a la cascada El Salto de la Foca",
+        "Fogata al aire libre o en chimenea",
+        "Senderismo por la finca y visita a los caballos",
+        "Taller de pintura",
+        "Ciclomontañismo (trae tu bici)"
       ],
       "is_available": true,
+      "order": 2,
       "created_at": "2024-01-01T00:00:00Z",
       "updated_at": "2024-01-01T00:00:00Z"
     }
   },
   {
     "model": "cabins.cabin",
-    "pk": "el-mirador",
+    "pk": "chalet",
     "fields": {
-      "name": "El Mirador",
-      "short_name": "El Mirador",
-      "tagline": "360° de cielo, montañas y silencio",
-      "description": "El Mirador es la joya de Entre Rocas y Cristales: una cabaña de vidrio y madera ubicada en la cima de la montaña, a 2.800 m.s.n.m. Sus paredes son ventanas del suelo al techo — absolutamente nada interrumpe la vista panorámica del valle de Güicán, los cerros nevados y el cielo estrellado. Cuenta con 2 camas sencillas y un baño privado con ventanal al paisaje. De noche, las estrellas brillan tan cerca que sientes que puedes tocarlas. Incluye desayuno americano y acceso exclusivo a los senderos de alta montaña.",
-      "location": "Cima de la montaña · Ráquira · Boyacá",
-      "capacity": 3,
-      "bedrooms": 2,
+      "name": "El Chalet",
+      "short_name": "El Chalet",
+      "tagline": "Madera, balcón y paisaje para dos",
+      "description": "Un chalet campestre para desconectarse de la rutina y de la ciudad. Tiene cama doble, baño privado y un balcón para sentarse a mirar el paisaje.",
+      "location": "En la ladera · Ráquira · Boyacá",
+      "capacity": 2,
+      "bedrooms": 1,
       "bathrooms": 1,
-      "size_sqm": 20,
-      "price_per_night": "420000.00",
-      "main_image": "cabins/main/562902104.jpg",
-      "photo_url": "",
-      "accent_color": "#5e7c34",
-      "tint": "rgba(94,124,52,.08)",
-      "rating": "4.98",
-      "reviews_count": 63,
+      "size_sqm": null,
+      "price_per_night": "250000.00",
+      "price_per_person": false,
+      "main_image": "",
+      "photo_url": "/fotos/chalet.jpg",
+      "accent_color": "#a93a18",
+      "tint": "",
+      "rating": "5.00",
+      "reviews_count": 0,
       "amenities": [
-        "2 camas sencillas",
-        "Baño privado con ventanal panorámico",
-        "Paredes de vidrio 360°",
-        "Agua caliente",
-        "Desayuno americano incluido",
-        "Vistas a la montaña y al valle",
-        "Ropa de cama y toallas",
+        "1 cama doble",
+        "Balcón con vista",
+        "Desayuno incluido",
+        "Caminata ecológica incluida",
+        "Fogata incluida",
+        "Baño privado",
         "WiFi gratuito",
-        "Parking gratuito"
+        "Parqueadero gratuito",
+        "Se admiten mascotas"
       ],
       "experiences": [
-        "Amanecer panorámico en la cima",
-        "Observación de estrellas sin contaminación lumínica",
-        "Senderismo de alta montaña",
-        "Fotografía de paisaje",
-        "Zona de fogata"
+        "Caminata a la cascada El Salto de la Foca",
+        "Fogata al aire libre o en chimenea",
+        "Senderismo por la finca y visita a los caballos",
+        "Taller de pintura",
+        "Ciclomontañismo (trae tu bici)"
       ],
       "is_available": true,
+      "order": 3,
       "created_at": "2024-01-01T00:00:00Z",
       "updated_at": "2024-01-01T00:00:00Z"
     }
   },
   {
     "model": "cabins.cabin",
-    "pk": "la-cabana",
+    "pk": "chalet-familiar",
     "fields": {
-      "name": "La Cabaña",
-      "short_name": "La Cabaña",
-      "tagline": "Calidez de madera, paz de montaña",
-      "description": "La Cabaña es perfecta para familias pequeñas o grupos de amigos que buscan el calor de la madera y la comodidad del campo. Levantada sobre pilotes en el bosque nativo, con porche amplio y vista a los árboles, esta cabaña rústica tiene 2 camas sencillas, baño privado con agua caliente y zona de comedor. El aroma del pino, el canto de los pájaros y el porche con mecedora hacen el resto. Incluye desayuno americano, parking gratuito y se admiten mascotas sin costo adicional.",
-      "location": "Bosque nativo · Ráquira · Boyacá",
+      "name": "El Chalet Familiar",
+      "short_name": "El Chalet Familiar",
+      "tagline": "Dos camas y mucha luz para venir en familia",
+      "description": "Una habitación familiar con dos camas, baño privado y muy buena iluminación, rodeada de campo. Es la opción para venir con niños o con amigos: caben hasta cuatro personas y la tarifa es por persona.",
+      "location": "En la ladera · Ráquira · Boyacá",
       "capacity": 4,
       "bedrooms": 2,
       "bathrooms": 1,
-      "size_sqm": 15,
-      "price_per_night": "320000.00",
-      "main_image": "cabins/main/308499071.jpg",
-      "photo_url": "",
-      "accent_color": "#8b6914",
-      "tint": "rgba(139,105,20,.08)",
-      "rating": "4.85",
-      "reviews_count": 98,
+      "size_sqm": null,
+      "price_per_night": "120000.00",
+      "price_per_person": true,
+      "main_image": "",
+      "photo_url": "/fotos/chalet-familiar.jpg",
+      "accent_color": "#a93a18",
+      "tint": "",
+      "rating": "5.00",
+      "reviews_count": 0,
       "amenities": [
-        "2 camas sencillas",
+        "2 camas",
+        "Hasta 4 personas",
+        "Desayuno incluido",
+        "Caminata ecológica incluida",
+        "Fogata incluida",
         "Baño privado",
-        "Porche con vista al bosque",
-        "Zona de comedor",
-        "Agua caliente",
-        "Desayuno americano incluido",
-        "Ropa de cama y toallas",
         "WiFi gratuito",
-        "Parking gratuito",
-        "Se admiten mascotas (gratis)"
+        "Parqueadero gratuito",
+        "Se admiten mascotas"
       ],
       "experiences": [
-        "Caminata al bosque nativo",
-        "Visita a la cascada",
-        "Fogata nocturna",
-        "Avistamiento de aves",
-        "Sala de juegos",
-        "Tours a pie guiados"
+        "Caminata a la cascada El Salto de la Foca",
+        "Fogata al aire libre o en chimenea",
+        "Senderismo por la finca y visita a los caballos",
+        "Taller de pintura",
+        "Ciclomontañismo (trae tu bici)"
       ],
       "is_available": true,
+      "order": 4,
       "created_at": "2024-01-01T00:00:00Z",
       "updated_at": "2024-01-01T00:00:00Z"
     }
   },
-
+  {
+    "model": "cabins.cabin",
+    "pk": "bunker",
+    "fields": {
+      "name": "El Búnker",
+      "short_name": "El Búnker",
+      "tagline": "Una habitación dentro de la roca, con jacuzzi",
+      "description": "Una puerta de madera en la pared de la montaña lleva a una habitación excavada bajo la roca. Adentro, lejos del mundo exterior, hay cama doble, baño privado y un jacuzzi con hidromasaje.",
+      "location": "Bajo la roca · Ráquira · Boyacá",
+      "capacity": 2,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "size_sqm": 20,
+      "price_per_night": "410000.00",
+      "price_per_person": false,
+      "main_image": "",
+      "photo_url": "/fotos/bunker.jpg",
+      "accent_color": "#17181a",
+      "tint": "",
+      "rating": "5.00",
+      "reviews_count": 0,
+      "amenities": [
+        "Jacuzzi con hidromasaje",
+        "1 cama doble",
+        "Habitación dentro de la roca",
+        "Desayuno incluido",
+        "Caminata ecológica incluida",
+        "Fogata incluida",
+        "Baño privado",
+        "WiFi gratuito",
+        "Parqueadero gratuito",
+        "Se admiten mascotas"
+      ],
+      "experiences": [
+        "Caminata a la cascada El Salto de la Foca",
+        "Fogata al aire libre o en chimenea",
+        "Senderismo por la finca y visita a los caballos",
+        "Taller de pintura",
+        "Ciclomontañismo (trae tu bici)"
+      ],
+      "is_available": true,
+      "order": 5,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
   {
     "model": "cabins.cabinimage",
     "pk": 1,
     "fields": {
-      "cabin": "la-gruta",
-      "image": "cabins/gallery/308499075.jpg",
-      "image_url": "",
-      "caption": "La Gruta de noche bajo las estrellas",
+      "cabin": "casa-de-cristal",
+      "image": "",
+      "image_url": "/fotos/cristal-interior.jpg",
+      "caption": "La cama de la Casa de Cristal",
       "order": 1
     }
   },
@@ -191,10 +239,10 @@
     "model": "cabins.cabinimage",
     "pk": 2,
     "fields": {
-      "cabin": "la-gruta",
-      "image": "cabins/gallery/424367070.jpg",
-      "image_url": "",
-      "caption": "Interior de La Gruta con tina en piedra",
+      "cabin": "casa-de-cristal",
+      "image": "",
+      "image_url": "/fotos/cristal-vista.jpg",
+      "caption": "La vista desde adentro",
       "order": 2
     }
   },
@@ -202,23 +250,22 @@
     "model": "cabins.cabinimage",
     "pk": 3,
     "fields": {
-      "cabin": "la-gruta",
-      "image": "cabins/gallery/424367095.jpg",
-      "image_url": "",
-      "caption": "Entrada a La Gruta",
+      "cabin": "casa-del-arbol",
+      "image": "",
+      "image_url": "/fotos/arbol-escalera.jpg",
+      "caption": "La escalera que sube al árbol",
       "order": 3
     }
   },
-
   {
     "model": "cabins.cabinimage",
     "pk": 4,
     "fields": {
       "cabin": "casa-del-arbol",
-      "image": "cabins/gallery/424730431.jpg",
-      "image_url": "",
-      "caption": "Interior con 1 cama doble entre los pinos",
-      "order": 1
+      "image": "",
+      "image_url": "/fotos/arbol-lado.jpg",
+      "caption": "La casa vista desde el sendero",
+      "order": 4
     }
   },
   {
@@ -226,89 +273,65 @@
     "pk": 5,
     "fields": {
       "cabin": "casa-del-arbol",
-      "image": "cabins/gallery/347870371.jpg",
-      "image_url": "",
-      "caption": "Casa del Árbol vista desde el bosque",
-      "order": 2
+      "image": "",
+      "image_url": "/fotos/arbol-interior.jpg",
+      "caption": "El interior",
+      "order": 5
     }
   },
-
   {
     "model": "cabins.cabinimage",
     "pk": 6,
     "fields": {
-      "cabin": "el-mirador",
-      "image": "cabins/gallery/434466695.jpg",
-      "image_url": "",
-      "caption": "El Mirador en la cima de la montaña",
-      "order": 1
+      "cabin": "chalet",
+      "image": "",
+      "image_url": "/fotos/chalet-interior.jpg",
+      "caption": "Habitación con cama doble",
+      "order": 6
     }
   },
   {
     "model": "cabins.cabinimage",
     "pk": 7,
     "fields": {
-      "cabin": "el-mirador",
-      "image": "cabins/gallery/434466700.jpg",
-      "image_url": "",
-      "caption": "Cama con vista al valle desde El Mirador",
-      "order": 2
+      "cabin": "bunker",
+      "image": "",
+      "image_url": "/fotos/bunker-cama.jpg",
+      "caption": "Decoración para una noche especial",
+      "order": 7
     }
   },
   {
     "model": "cabins.cabinimage",
     "pk": 8,
     "fields": {
-      "cabin": "el-mirador",
-      "image": "cabins/gallery/434466716.jpg",
-      "image_url": "",
-      "caption": "Vista panorámica de montañas y nubes",
-      "order": 3
+      "cabin": "bunker",
+      "image": "",
+      "image_url": "/fotos/bunker-interior.jpg",
+      "caption": "La cama bajo la roca",
+      "order": 8
     }
   },
   {
     "model": "cabins.cabinimage",
     "pk": 9,
     "fields": {
-      "cabin": "el-mirador",
-      "image": "cabins/gallery/434466729.jpg",
-      "image_url": "",
-      "caption": "Baño con ventanal panorámico al valle",
-      "order": 4
+      "cabin": "bunker",
+      "image": "",
+      "image_url": "/fotos/bunker-jacuzzi.jpg",
+      "caption": "El jacuzzi",
+      "order": 9
     }
   },
   {
     "model": "cabins.cabinimage",
     "pk": 10,
     "fields": {
-      "cabin": "el-mirador",
-      "image": "cabins/gallery/562907028.jpg",
-      "image_url": "",
-      "caption": "El Mirador bajo el cielo estrellado",
-      "order": 5
-    }
-  },
-
-  {
-    "model": "cabins.cabinimage",
-    "pk": 11,
-    "fields": {
-      "cabin": "la-cabana",
-      "image": "cabins/gallery/308499066.jpg",
-      "image_url": "",
-      "caption": "Interior de La Cabaña con 2 camas sencillas",
-      "order": 1
-    }
-  },
-  {
-    "model": "cabins.cabinimage",
-    "pk": 12,
-    "fields": {
-      "cabin": "la-cabana",
-      "image": "cabins/gallery/308499069.jpg",
-      "image_url": "",
-      "caption": "La Cabaña entre el bosque nativo",
-      "order": 2
+      "cabin": "chalet-familiar",
+      "image": "",
+      "image_url": "/fotos/chalet-familiar-interior.jpg",
+      "caption": "Habitación con dos camas",
+      "order": 10
     }
   }
 ]

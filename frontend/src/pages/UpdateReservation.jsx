@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { Navigate, useParams, useNavigate } from 'react-router-dom'
 import { getReservation, updateReservation } from '../services/reservations'
 import { getCabin, getAvailability } from '../services/cabins'
-import { fmtCOP, fmtDate, nightsBetween, calcTotal } from '../utils/format'
+import { fmtDate, nightsBetween, toYMD } from '../utils/format'
+import PriceBreakdown from '../components/PriceBreakdown'
 import Calendar from '../components/Calendar'
 import SectionEyebrow from '../components/SectionEyebrow'
 import Spinner from '../components/Spinner'
@@ -39,10 +40,10 @@ export default function UpdateReservation() {
           getAvailability(reservation.cabin),
         ])
         setCabin(cr.data)
-        setBlocked(ar.data.blocked_dates?.filter(d => {
-          const dt = new Date(d + 'T00:00:00')
-          return !(dt >= new Date(reservation.check_in + 'T00:00:00') && dt < new Date(reservation.check_out + 'T00:00:00'))
-        }) ?? [])
+        // Las noches de esta misma reserva no cuentan como ocupadas
+        setBlocked((ar.data.blocked_dates ?? []).filter(
+          d => d < reservation.check_in || d >= reservation.check_out
+        ))
       })
       .catch(() => navigate('/perfil'))
       .finally(() => setLoading(false))
@@ -54,12 +55,11 @@ export default function UpdateReservation() {
     </div>
   )
   if (!res || !cabin) return null
-  if (res.status !== 'active') { navigate('/perfil'); return null }
+  if (res.status !== 'active') return <Navigate to="/perfil" replace />
 
-  const checkIn  = dates.start ? dates.start.toISOString().slice(0, 10) : null
-  const checkOut = dates.end   ? dates.end.toISOString().slice(0, 10)   : null
+  const checkIn  = toYMD(dates.start)
+  const checkOut = toYMD(dates.end)
   const nights   = nightsBetween(checkIn, checkOut)
-  const totals   = nights > 0 ? calcTotal(Number(cabin.price_per_night), nights) : null
 
   async function handleUpdate(e) {
     e.preventDefault()
@@ -80,19 +80,19 @@ export default function UpdateReservation() {
 
         <SectionEyebrow>Reserva · {res.reservation_id}</SectionEyebrow>
         <h1 className="font-display" style={{ fontSize: 'clamp(32px, 4vw, 48px)', margin: '12px 0 4px' }}>
-          Modificar <span className="font-display-i" style={{ color: 'var(--color-moss)' }}>reserva</span>
+          Modificar reserva
         </h1>
         <p style={{ fontSize: 14, color: 'var(--color-muted)', fontFamily: 'var(--font-body)', margin: '0 0 36px' }}>
           {cabin.name} · Código: <strong style={{ color: 'var(--color-forest)' }}>{res.reservation_id}</strong>
         </p>
 
         {error && (
-          <div style={{ marginBottom: 24, padding: '12px 16px', background: 'rgba(184,57,43,.08)', border: '1px solid rgba(184,57,43,.2)', borderRadius: 12, fontSize: 14, color: 'var(--color-danger)', fontFamily: 'var(--font-body)' }}>
+          <div style={{ marginBottom: 24, padding: '12px 16px', background: 'rgba(184,57,43,.08)', border: '1px solid rgba(184,57,43,.2)', borderRadius: 8, fontSize: 14, color: 'var(--color-danger)', fontFamily: 'var(--font-body)' }}>
             {error}
           </div>
         )}
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 32, alignItems: 'start' }}>
+        <div className="rg-confirm">
 
           {/* ── Left: form ── */}
           <form onSubmit={handleUpdate} style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -155,26 +155,8 @@ export default function UpdateReservation() {
                 {fmtDate(res.check_in)} → {fmtDate(res.check_out)}
               </div>
 
-              {totals ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14, fontFamily: 'var(--font-body)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-muted)' }}>
-                    <span>{fmtCOP(cabin.price_per_night)} × {nights} noche{nights !== 1 ? 's' : ''}</span>
-                    <span>{fmtCOP(totals.subtotal)}</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-muted)' }}>
-                    <span>Limpieza</span><span>{fmtCOP(totals.cleaning)}</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-muted)' }}>
-                    <span>Impuestos (8%)</span><span>{fmtCOP(totals.taxes)}</span>
-                  </div>
-                  <div style={{
-                    display: 'flex', justifyContent: 'space-between', fontWeight: 700,
-                    color: 'var(--color-ink)', fontSize: 16,
-                    borderTop: '1px solid var(--color-bone)', paddingTop: 12, marginTop: 2,
-                  }}>
-                    <span>Nuevo total</span><span>{fmtCOP(totals.total)}</span>
-                  </div>
-                </div>
+              {nights > 0 ? (
+                <PriceBreakdown cabin={cabin} nights={nights} guests={guests} totalLabel="Nuevo total" />
               ) : (
                 <p style={{ fontSize: 13, color: 'var(--color-faint)', fontFamily: 'var(--font-body)' }}>
                   Selecciona nuevas fechas para ver el resumen

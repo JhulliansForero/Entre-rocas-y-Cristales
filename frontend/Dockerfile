@@ -9,7 +9,7 @@ ENV VITE_API_URL=$VITE_API_URL
 
 # Instalar dependencias (capa cacheada si package.json no cambia)
 COPY package*.json ./
-RUN npm install --prefer-offline
+RUN npm ci
 
 # Copiar fuente y compilar
 COPY . .

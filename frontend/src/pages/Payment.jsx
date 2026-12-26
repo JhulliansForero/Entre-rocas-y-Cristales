@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { getReservation } from '../services/reservations'
 import { fmtCOP, fmtDate } from '../utils/format'
+import { HOTEL, whatsappUrl } from '../config/hotel'
 import Spinner from '../components/Spinner'
-import SectionEyebrow from '../components/SectionEyebrow'
 
 export default function Payment() {
   const { id }    = useParams()
@@ -48,25 +48,24 @@ export default function Payment() {
           </div>
         </div>
 
-        <SectionEyebrow>Confirmación</SectionEyebrow>
         <h1 className="font-display" style={{ fontSize: 'clamp(36px, 4vw, 52px)', margin: '12px 0 8px' }}>
-          ¡Reserva <span className="font-display-i" style={{ color: 'var(--color-moss)' }}>confirmada</span>!
+          Reserva registrada
         </h1>
         <p style={{ fontSize: 15, color: 'var(--color-muted)', fontFamily: 'var(--font-body)', marginBottom: 36 }}>
-          Tu reserva ha sido registrada exitosamente. Guarda tu código de confirmación.
+          Ya separamos tus fechas. Guarda este código: lo necesitas para el pago.
         </p>
 
         {/* Reservation ID */}
         <div style={{
           display: 'inline-flex', alignItems: 'center', gap: 14,
           background: 'var(--color-snow)', border: '1px solid var(--color-bone)',
-          borderRadius: 16, padding: '16px 24px', marginBottom: 32,
+          borderRadius: 8, padding: '16px 24px', marginBottom: 32,
         }}>
           <div>
-            <div style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '.12em', color: 'var(--color-faint)', fontFamily: 'var(--font-body)', fontWeight: 700, marginBottom: 4 }}>
+            <div style={{ fontSize: 10, color: 'var(--color-faint)', fontFamily: 'var(--font-body)', fontWeight: 700, marginBottom: 4 }}>
               Código de reserva
             </div>
-            <div className="font-display" style={{ fontSize: 28, color: 'var(--color-forest)', letterSpacing: '.05em' }}>
+            <div className="font-display" style={{ fontSize: 28, color: 'var(--color-forest)', }}>
               {res.reservation_id}
             </div>
           </div>
@@ -106,7 +105,7 @@ export default function Payment() {
             padding: '16px 24px',
             fontSize: 15, fontFamily: 'var(--font-body)', fontWeight: 700,
           }}>
-            <span style={{ color: 'var(--color-ink)' }}>Total pagado</span>
+            <span style={{ color: 'var(--color-ink)' }}>Total a pagar</span>
             <span style={{ color: 'var(--color-forest)' }}>{fmtCOP(res.total_price)}</span>
           </div>
         </div>
@@ -114,20 +113,24 @@ export default function Payment() {
         {/* Payment instructions */}
         <div style={{
           background: 'rgba(165, 130, 60, .08)', border: '1px solid rgba(165, 130, 60, .2)',
-          borderRadius: 16, padding: '16px 20px', marginBottom: 32,
+          borderRadius: 8, padding: '16px 20px', marginBottom: 32,
           fontSize: 13, fontFamily: 'var(--font-body)', color: 'var(--color-bark)', textAlign: 'left',
         }}>
           <strong style={{ display: 'block', marginBottom: 6 }}>Instrucciones de pago</strong>
           <p style={{ margin: 0, lineHeight: 1.6 }}>
-            El pago se realiza a la llegada o mediante transferencia bancaria.
-            Te enviaremos los detalles al correo registrado en tu cuenta.
+            Para confirmarla, paga el 50 % o el total con 7 días de anterioridad.
+            Escríbenos por WhatsApp al {HOTEL.phone} con tu código y te damos los datos de pago.
           </p>
         </div>
 
         {/* Actions */}
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Link to="/perfil" className="btn btn-primary btn-lg">
-            Ver mis reservas →
+          <a className="btn btn-primary btn-lg"
+            href={whatsappUrl(`Hola, quiero confirmar mi reserva ${res.reservation_id} (${res.cabin_name}, ${res.check_in} a ${res.check_out}).`)}>
+            Coordinar el pago por WhatsApp
+          </a>
+          <Link to="/perfil" className="btn btn-secondary btn-lg">
+            Ver mis reservas
           </Link>
           <Link to="/" className="btn btn-ghost btn-lg">
             Ir al inicio

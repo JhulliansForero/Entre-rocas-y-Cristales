@@ -74,7 +74,7 @@ export default function Register() {
       <div style={{ textAlign: 'center', marginBottom: 36 }}>
         <SectionEyebrow>Únete a la familia</SectionEyebrow>
         <h1 className="font-display" style={{ fontSize: 'clamp(36px, 4vw, 56px)', margin: '12px 0 6px' }}>
-          Crea tu <span className="font-display-i" style={{ color: 'var(--color-moss)' }}>cuenta</span>
+          Crea tu cuenta
         </h1>
         <p style={{ color: 'var(--color-muted)', maxWidth: 460, margin: '0 auto' }}>
           Te enviaremos novedades sobre fechas con descuento, nuevas cabañas y experiencias estacionales. Sin spam.
@@ -82,7 +82,7 @@ export default function Register() {
       </div>
 
       {error && (
-        <div style={{ marginBottom: 20, padding: '12px 16px', background: 'rgba(184,57,43,.08)', border: '1px solid rgba(184,57,43,.2)', borderRadius: 12, fontSize: 14, color: 'var(--color-danger)', fontFamily: 'var(--font-body)', maxWidth: 740, margin: '0 auto 20px' }}>
+        <div style={{ marginBottom: 20, padding: '12px 16px', background: 'rgba(184,57,43,.08)', border: '1px solid rgba(184,57,43,.2)', borderRadius: 8, fontSize: 14, color: 'var(--color-danger)', fontFamily: 'var(--font-body)', maxWidth: 740, margin: '0 auto 20px' }}>
           ⚠ {error}
         </div>
       )}

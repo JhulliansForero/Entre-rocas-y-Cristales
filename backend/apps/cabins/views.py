@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, generics, status, viewsets
@@ -17,8 +17,8 @@ class CabinViewSet(viewsets.ModelViewSet):
     filter_backends  = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ["is_available", "capacity"]
     search_fields    = ["name", "short_name", "tagline", "description", "location"]
-    ordering_fields  = ["price_per_night", "rating", "capacity", "name"]
-    ordering         = ["name"]
+    ordering_fields  = ["price_per_night", "rating", "capacity", "name", "order"]
+    ordering         = ["order", "name"]
 
     def get_serializer_class(self):
         if self.action == "list":
@@ -61,13 +61,24 @@ class CabinViewSet(viewsets.ModelViewSet):
             })
 
         from apps.reservations.models import Reservation
-        occupied = Reservation.objects.filter(
-            cabin=cabin, status=Reservation.STATUS_ACTIVE
-        ).values("check_in", "check_out")
+        occupied = list(
+            Reservation.objects.filter(
+                cabin=cabin,
+                status=Reservation.STATUS_ACTIVE,
+                check_out__gt=date.today(),
+            ).order_by("check_in").values("check_in", "check_out")
+        )
+        # Noches ocupadas: el día de salida queda libre para otra llegada
+        blocked = sorted({
+            r["check_in"] + timedelta(days=n)
+            for r in occupied
+            for n in range((r["check_out"] - r["check_in"]).days)
+        })
         return Response({
             "cabin":           cabin.id,
             "is_available":    cabin.is_available,
-            "occupied_ranges": list(occupied),
+            "occupied_ranges": occupied,
+            "blocked_dates":   blocked,
         })
 
     # ── Admin photo endpoints ─────────────────────────────────────
@@ -86,8 +97,7 @@ class CabinViewSet(viewsets.ModelViewSet):
         cabin.photo_url   = ""
         cabin.main_image  = file
         cabin.save(update_fields=["main_image", "photo_url"])
-        url = request.build_absolute_uri(cabin.main_image.url) if cabin.main_image else None
-        return Response({"main_image_url": url}, status=status.HTTP_200_OK)
+        return Response({"main_image_url": cabin.main_image.url}, status=status.HTTP_200_OK)
 
     # DELETE /api/cabins/<id>/remove_cover/
     @action(detail=True, methods=["delete"], permission_classes=[IsAdminRole],
@@ -138,7 +148,7 @@ class HeroImageViewSet(viewsets.ModelViewSet):
     parser_classes   = [MultiPartParser, FormParser, JSONParser]
 
     def get_queryset(self):
-        if self.request.user and getattr(self.request.user, "role", None) == "admin":
+        if getattr(self.request.user, "is_admin_role", False):
             return HeroImage.objects.all()
         return HeroImage.objects.filter(active=True)
 

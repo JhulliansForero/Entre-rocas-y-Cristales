@@ -1,96 +1,80 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { toYMD } from '../utils/format'
 
-// Lunes primero, como en el diseño
-const DAYS = ['L','M','X','J','V','S','D']
+const DAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
 
-function toYMD(date) { return date.toISOString().slice(0, 10) }
-
-export default function Calendar({ value, onChange, monthOffset = 0, occupied = [] }) {
-  const today = new Date(); today.setHours(0,0,0,0)
+/** occupied: noches ocupadas en YYYY-MM-DD. Se puede salir el día en que otro llega. */
+export default function Calendar({ value, onChange, occupied = [] }) {
+  const today = new Date(); today.setHours(0, 0, 0, 0)
   const [view, setView] = useState(() => {
-    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + monthOffset)
-    return d
+    const d = value?.start ?? today
+    return new Date(d.getFullYear(), d.getMonth(), 1)
   })
 
-  const monthName = view.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' })
-  const firstDay  = new Date(view.getFullYear(), view.getMonth(), 1)
-  const lastDay   = new Date(view.getFullYear(), view.getMonth() + 1, 0)
-  // Monday-first: (0=Sun → 6, 1=Mon → 0, ...)
-  const startWeekday = (firstDay.getDay() + 6) % 7
+  const blocked = useMemo(() => new Set(occupied), [occupied])
+  const { start, end } = value ?? {}
+  const choosingEnd = Boolean(start && !end)
 
-  const days = []
-  for (let i = 0; i < startWeekday; i++) days.push(null)
-  for (let d = 1; d <= lastDay.getDate(); d++) days.push(new Date(view.getFullYear(), view.getMonth(), d))
+  // Última salida posible: la primera noche ocupada después de la entrada
+  const limit = useMemo(() => {
+    if (!start) return null
+    const s = toYMD(start)
+    return [...blocked].filter(d => d >= s).sort()[0] ?? null
+  }, [start, blocked])
 
-  const isSame = (a, b) => a && b && a.toDateString() === b.toDateString()
-  const inRange = (d) => value?.start && value?.end && d > value.start && d < value.end
-  const isOcc   = (d) => occupied.some(o => {
-    const oc = o instanceof Date ? o : new Date(o + 'T00:00:00')
-    return isSame(oc, d)
-  })
-  const isPast  = (d) => d < today
+  const year = view.getFullYear(), month = view.getMonth()
+  const lead  = (view.getDay() + 6) % 7
+  const total = new Date(year, month + 1, 0).getDate()
+  const days  = [
+    ...Array(lead).fill(null),
+    ...Array.from({ length: total }, (_, i) => new Date(year, month, i + 1)),
+  ]
+  const isFirstMonth = year === today.getFullYear() && month === today.getMonth()
+
+  const canEndOn = d => choosingEnd && d > start && (!limit || toYMD(d) <= limit)
 
   function pick(d) {
-    if (isPast(d) || isOcc(d)) return
-    if (!value?.start || (value.start && value.end)) {
-      onChange({ start: d, end: null })
-    } else if (d < value.start) {
-      onChange({ start: d, end: null })
-    } else {
-      onChange({ start: value.start, end: d })
-    }
+    if (canEndOn(d)) onChange({ start, end: d })
+    else onChange({ start: d, end: null })
   }
 
   return (
-    <div style={{ background: 'var(--color-snow)', border: '1px solid var(--color-bone)', borderRadius: 18, padding: 18 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-        <button className="btn btn-icon btn-ghost"
-          onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))}
-          style={{ fontSize: 18 }}>‹</button>
-        <span className="font-display" style={{ fontSize: 18, textTransform: 'capitalize', letterSpacing: '.02em' }}>
-          {monthName}
-        </span>
-        <button className="btn btn-icon btn-ghost"
-          onClick={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1))}
-          style={{ fontSize: 18 }}>›</button>
+    <div className="cal">
+      <div className="cal-head">
+        <button type="button" aria-label="Mes anterior" disabled={isFirstMonth}
+          onClick={() => setView(new Date(year, month - 1, 1))}>‹</button>
+        <strong aria-live="polite">
+          {view.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' })}
+        </strong>
+        <button type="button" aria-label="Mes siguiente"
+          onClick={() => setView(new Date(year, month + 1, 1))}>›</button>
       </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4, fontSize: 11, color: 'var(--color-faint)', marginBottom: 6, textAlign: 'center', fontWeight: 600, letterSpacing: '.08em' }}>
-        {DAYS.map(d => <div key={d}>{d}</div>)}
+      <div className="cal-grid cal-dow" aria-hidden="true">
+        {DAYS.map(d => <span key={d}>{d}</span>)}
       </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4 }}>
+      <div className="cal-grid">
         {days.map((d, i) => {
-          if (!d) return <div key={`b${i}`} />
-          const selStart = isSame(d, value?.start)
-          const selEnd   = isSame(d, value?.end)
-          const between  = inRange(d)
-          const past = isPast(d)
-          const occ  = isOcc(d)
-
-          let bg = 'transparent', color = 'var(--color-ink)'
-          if (selStart || selEnd)  { bg = 'var(--color-forest)'; color = 'var(--color-paper)' }
-          else if (between)        { bg = 'var(--color-fern)';   color = 'var(--color-forest)' }
-          else if (occ)            { bg = 'rgba(184,57,43,.08)'; color = 'var(--color-danger)' }
-          else if (past)           { color = 'var(--color-faint)' }
-
+          if (!d) return <span key={`b${i}`} />
+          const ymd   = toYMD(d)
+          const occ   = blocked.has(ymd)
+          const past  = d < today
+          const isEnd = ymd === toYMD(start) || ymd === toYMD(end)
+          const mid   = start && end && d > start && d < end
+          const state = isEnd ? 'sel' : mid ? 'mid' : occ ? 'occ' : ''
           return (
-            <button key={i} disabled={past || occ} onClick={() => pick(d)}
-              style={{
-                aspectRatio: '1', border: 0, borderRadius: 10,
-                background: bg, color,
-                fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 500,
-                cursor: past || occ ? 'not-allowed' : 'pointer',
-                textDecoration: occ ? 'line-through' : 'none',
-                transition: 'background .12s ease',
-              }}
-              onMouseEnter={(e) => { if (!past && !occ && !selStart && !selEnd && !between) e.currentTarget.style.background = 'var(--color-paper)' }}
-              onMouseLeave={(e) => { if (!past && !occ && !selStart && !selEnd && !between) e.currentTarget.style.background = 'transparent' }}>
+            <button type="button" key={ymd} data-state={state}
+              disabled={past || (occ && !canEndOn(d))}
+              aria-pressed={isEnd}
+              aria-label={`${d.toLocaleDateString('es-CO', { day: 'numeric', month: 'long' })}${occ ? ', ocupado' : ''}`}
+              onClick={() => pick(d)}>
               {d.getDate()}
             </button>
           )
         })}
       </div>
+      <p className="cal-help">
+        {choosingEnd ? 'Ahora elige el día de salida.' : 'Los días tachados ya están ocupados.'}
+      </p>
     </div>
   )
 }

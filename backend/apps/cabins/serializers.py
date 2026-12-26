@@ -1,6 +1,9 @@
 from rest_framework import serializers
 from .models import Cabin, CabinImage, HeroImage
 
+# Las URLs de imágenes se devuelven relativas (/media/…, /fotos/…): así funcionan
+# igual en cualquier dominio, puerto o túnel, sin depender de la cabecera Host.
+
 
 class CabinImageSerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField()
@@ -14,9 +17,6 @@ class CabinImageSerializer(serializers.ModelSerializer):
         if obj.image_url:
             return obj.image_url
         if obj.image:
-            request = self.context.get("request")
-            if request:
-                return request.build_absolute_uri(obj.image.url)
             return obj.image.url
         return None
 
@@ -29,8 +29,8 @@ class CabinListSerializer(serializers.ModelSerializer):
         fields = [
             "id", "name", "short_name", "tagline", "location",
             "capacity", "bedrooms", "bathrooms", "size_sqm",
-            "price_per_night", "main_image_url",
-            "accent_color", "rating", "reviews_count", "is_available",
+            "price_per_night", "price_per_person", "main_image_url",
+            "accent_color", "rating", "reviews_count", "is_available", "order",
         ]
 
     def get_main_image_url(self, obj):
@@ -38,9 +38,7 @@ class CabinListSerializer(serializers.ModelSerializer):
         if obj.photo_url:
             return obj.photo_url
         if obj.main_image:
-            request = self.context.get("request")
-            if request:
-                return request.build_absolute_uri(obj.main_image.url)
+            return obj.main_image.url
         return None
 
 
@@ -53,10 +51,10 @@ class CabinDetailSerializer(serializers.ModelSerializer):
         fields = [
             "id", "name", "short_name", "tagline", "description",
             "location", "capacity", "bedrooms", "bathrooms", "size_sqm",
-            "price_per_night", "main_image_url",
+            "price_per_night", "price_per_person", "main_image_url",
             "accent_color", "tint", "rating", "reviews_count",
             "amenities", "experiences", "images",
-            "is_available", "created_at", "updated_at",
+            "is_available", "order", "created_at", "updated_at",
         ]
         read_only_fields = ["created_at", "updated_at"]
 
@@ -64,9 +62,7 @@ class CabinDetailSerializer(serializers.ModelSerializer):
         if obj.photo_url:
             return obj.photo_url
         if obj.main_image:
-            request = self.context.get("request")
-            if request:
-                return request.build_absolute_uri(obj.main_image.url)
+            return obj.main_image.url
         return None
 
 
@@ -79,7 +75,4 @@ class HeroImageSerializer(serializers.ModelSerializer):
         read_only_fields = ["created_at"]
 
     def get_image_url(self, obj):
-        request = self.context.get("request")
-        if request:
-            return request.build_absolute_uri(obj.image.url)
         return obj.image.url

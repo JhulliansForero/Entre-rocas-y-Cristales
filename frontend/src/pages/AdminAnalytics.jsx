@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { Fragment, useState, useEffect, useCallback } from 'react'
 import { getAnalytics } from '../services/reservations'
 
 // ── Formatters ─────────────────────────────────────────────────────────────
@@ -174,7 +174,7 @@ function CabinBar({ cabin, value, max, metric }) {
         </span>
       </div>
       <div style={{
-        height: 10, background: 'var(--color-faint)',
+        height: 10, background: '#eceeef',
         borderRadius: 5, overflow: 'hidden',
       }}>
         <div style={{
@@ -195,15 +195,14 @@ function StatCard({ icon, label, value, sub, accent, bg }) {
     <div style={{
       background: bg || 'var(--color-snow)',
       border: '1px solid var(--color-bone)',
-      borderRadius: 18,
+      borderRadius: 8,
       padding: '20px 22px',
       display: 'flex', flexDirection: 'column', gap: 6,
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
         <span style={{ fontSize: 16 }}>{icon}</span>
         <span style={{
-          fontSize: 11, fontWeight: 600, letterSpacing: '0.07em',
-          textTransform: 'uppercase', color: 'var(--color-muted)',
+          fontSize: 11, fontWeight: 600, color: 'var(--color-muted)',
           fontFamily: 'var(--font-body)',
         }}>
           {label}
@@ -248,7 +247,7 @@ function PillGroup({ children }) {
   return (
     <div style={{
       display: 'inline-flex', gap: 2,
-      background: 'var(--color-faint)',
+      background: '#eceeef',
       borderRadius: 10, padding: 3,
     }}>
       {children}
@@ -264,7 +263,7 @@ function EmptyChart({ msg = 'Sin datos para este período' }) {
       alignItems: 'center', justifyContent: 'center',
       color: 'var(--color-muted)', gap: 10,
     }}>
-      <span style={{ fontSize: 34, opacity: 0.5 }}>📊</span>
+      <span style={{ fontSize: 34, opacity: 0.5 }}></span>
       <span style={{ fontSize: 13, fontFamily: 'var(--font-body)' }}>{msg}</span>
     </div>
   )
@@ -276,7 +275,7 @@ function Section({ children, style }) {
     <div style={{
       background: 'var(--color-snow)',
       border: '1px solid var(--color-bone)',
-      borderRadius: 20, padding: '26px 28px',
+      borderRadius: 8, padding: '26px 28px',
       ...style,
     }}>
       {children}
@@ -381,19 +380,19 @@ export default function AdminAnalytics() {
           gap: 16, marginBottom: 28,
         }}>
           <StatCard
-            icon="💰"
+            icon=""
             label="Ingresos totales"
             value={fmtCOP(data.summary.total_revenue)}
             accent="var(--color-forest)"
           />
           <StatCard
-            icon="📋"
+            icon=""
             label="Reservas confirmadas"
             value={data.summary.total_bookings}
             sub={`${data.summary.active_bookings} activas · ${data.summary.completed_bookings} completadas`}
           />
           <StatCard
-            icon="🎯"
+            icon=""
             label="Ticket promedio"
             value={fmtCOP(data.summary.avg_booking_value)}
           />
@@ -515,14 +514,14 @@ export default function AdminAnalytics() {
                   {['Cabaña', 'Reservas', 'Ingresos', 'Ticket prom.'].map(h => (
                     <span key={h} style={{
                       fontWeight: 700, color: 'var(--color-muted)',
-                      fontFamily: 'var(--font-body)', textTransform: 'uppercase',
-                      letterSpacing: '0.06em', fontSize: 10,
+                      fontFamily: 'var(--font-body)', 
+                      fontSize: 10,
                     }}>
                       {h}
                     </span>
                   ))}
                   {/* Rows */}
-                  {data.by_cabin.map(cabin => (<>
+                  {data.by_cabin.map(cabin => (<Fragment key={cabin.id}>
                     <span key={`n-${cabin.id}`} style={{
                       fontFamily: 'var(--font-body)', color: 'var(--color-ink)',
                       fontWeight: 500, fontSize: 13,
@@ -552,7 +551,7 @@ export default function AdminAnalytics() {
                     }}>
                       {cabin.bookings > 0 ? fmtCOP(cabin.revenue / cabin.bookings) : '—'}
                     </span>
-                  </>))}
+                  </Fragment>))}
                 </div>
               </div>
             </>

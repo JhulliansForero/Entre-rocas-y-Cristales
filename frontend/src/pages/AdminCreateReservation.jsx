@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getCabins } from '../services/cabins'
 import { adminCreateReservation } from '../services/reservations'
+import { calcTotal } from '../utils/format'
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 function fmtCOP(v) {
@@ -31,7 +32,7 @@ function Field({ label, required, children, hint }) {
     <div style={{ marginBottom: 20 }}>
       <label style={{
         display: 'block', fontSize: 12, fontWeight: 600,
-        letterSpacing: '0.06em', textTransform: 'uppercase',
+        
         color: 'var(--color-muted)', fontFamily: 'var(--font-body)',
         marginBottom: 7,
       }}>
@@ -50,7 +51,7 @@ function Toast({ msg, type }) {
     <div style={{
       position: 'fixed', bottom: 24, right: 24, zIndex: 9999,
       background: type === 'ok' ? 'var(--color-forest)' : 'var(--color-danger)',
-      color: 'white', padding: '12px 20px', borderRadius: 12,
+      color: 'white', padding: '12px 20px', borderRadius: 8,
       fontSize: 14, fontFamily: 'var(--font-body)',
       boxShadow: '0 4px 20px rgba(0,0,0,.25)', maxWidth: 380,
     }}>
@@ -65,12 +66,11 @@ function Section({ title, children }) {
     <div style={{
       background: 'var(--color-snow)',
       border: '1px solid var(--color-bone)',
-      borderRadius: 18, padding: '24px 28px',
+      borderRadius: 8, padding: '24px 28px',
       marginBottom: 20,
     }}>
       <h3 style={{
-        margin: '0 0 20px', fontSize: 14, fontWeight: 700,
-        textTransform: 'uppercase', letterSpacing: '0.08em',
+        margin: '0 0 20px', fontSize: 14, fontWeight: 700, 
         color: 'var(--color-muted)', fontFamily: 'var(--font-body)',
       }}>
         {title}
@@ -117,10 +117,10 @@ export default function AdminCreateReservation() {
     if (nights > 0) {
       setForm(prev => ({
         ...prev,
-        total_price: Math.round(Number(cabin.price_per_night) * nights),
+        total_price: calcTotal(cabin, nights, Number(form.guests_count) || 1).total,
       }))
     }
-  }, [form.cabin, form.check_in, form.check_out, cabins])
+  }, [form.cabin, form.check_in, form.check_out, form.guests_count, cabins])
 
   function set(key, val) {
     setForm(prev => ({ ...prev, [key]: val }))
@@ -197,7 +197,7 @@ export default function AdminCreateReservation() {
 
           {/* ── Datos del huésped ──────────────────────────────────────── */}
           <Section title="Datos del huésped">
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 16 }}>
               <Field label="Email" required>
                 <input
                   type="email" value={form.guest_email}
@@ -223,8 +223,8 @@ export default function AdminCreateReservation() {
                 />
               </Field>
             </div>
-            <div style={{ marginTop: 8, padding: '10px 14px', background: 'var(--color-faint)', borderRadius: 10, fontSize: 12, color: 'var(--color-muted)', fontFamily: 'var(--font-body)' }}>
-              💡 Si el email ya existe en el sistema, la reserva se vinculará a esa cuenta. Si no, se creará una nueva automáticamente.
+            <div style={{ marginTop: 8, padding: '10px 14px', background: '#eceeef', borderRadius: 10, fontSize: 12, color: 'var(--color-muted)', fontFamily: 'var(--font-body)' }}>
+              Si el email ya existe en el sistema, la reserva se vinculará a esa cuenta. Si no, se creará una nueva automáticamente.
             </div>
           </Section>
 
@@ -246,7 +246,7 @@ export default function AdminCreateReservation() {
               </select>
             </Field>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 16 }}>
               <Field label="Check-in" required>
                 <input
                   type="date" value={form.check_in}
@@ -275,17 +275,17 @@ export default function AdminCreateReservation() {
             {nights > 0 && selectedCabin && (
               <div style={{
                 display: 'flex', alignItems: 'center', gap: 20,
-                padding: '14px 18px', background: 'var(--color-faint)',
-                borderRadius: 12, fontSize: 13, fontFamily: 'var(--font-body)',
+                padding: '14px 18px', background: '#eceeef',
+                borderRadius: 8, fontSize: 13, fontFamily: 'var(--font-body)',
                 color: 'var(--color-ink)',
               }}>
-                <span>🌙 <strong>{nights}</strong> {nights === 1 ? 'noche' : 'noches'}</span>
+                <span><strong>{nights}</strong> {nights === 1 ? 'noche' : 'noches'}</span>
                 <span>·</span>
-                <span>🏕 {selectedCabin.name}</span>
+                <span>{selectedCabin.name}</span>
                 <span>·</span>
-                <span>👥 máx. {selectedCabin.capacity} personas</span>
+                <span>máx. {selectedCabin.capacity} personas</span>
                 <span style={{ marginLeft: 'auto', fontWeight: 700, color: 'var(--color-forest)' }}>
-                  Base: {fmtCOP(Number(selectedCabin.price_per_night) * nights)}
+                  Base: {fmtCOP(calcTotal(selectedCabin, nights, Number(form.guests_count) || 1).total)}
                 </span>
               </div>
             )}
@@ -293,7 +293,7 @@ export default function AdminCreateReservation() {
 
           {/* ── Pago y estado ──────────────────────────────────────────── */}
           <Section title="Pago y estado">
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 16 }}>
               <Field label="Método de pago">
                 <select
                   value={form.payment_method}

@@ -27,7 +27,7 @@ function Label({ children, required }) {
   return (
     <label style={{
       display: 'block', fontSize: 12, fontWeight: 600,
-      letterSpacing: '0.06em', textTransform: 'uppercase',
+      
       color: 'var(--color-muted)', fontFamily: 'var(--font-body)',
       marginBottom: 7,
     }}>
@@ -72,7 +72,7 @@ function Toast({ msg, type }) {
     <div style={{
       position: 'fixed', bottom: 24, right: 24, zIndex: 9999,
       background: type === 'ok' ? 'var(--color-forest)' : 'var(--color-danger)',
-      color: 'white', padding: '12px 20px', borderRadius: 12,
+      color: 'white', padding: '12px 20px', borderRadius: 8,
       fontSize: 14, fontFamily: 'var(--font-body)',
       boxShadow: '0 4px 20px rgba(0,0,0,.25)',
       maxWidth: 360,
@@ -100,7 +100,7 @@ function CoverDrop({ file, onChange }) {
       }}
       style={{
         border: `2px dashed ${drag ? 'var(--color-moss)' : 'var(--color-bone)'}`,
-        borderRadius: 14, cursor: 'pointer',
+        borderRadius: 8, cursor: 'pointer',
         display: 'flex', flexDirection: 'column',
         alignItems: 'center', justifyContent: 'center',
         minHeight: 160, overflow: 'hidden',
@@ -115,7 +115,7 @@ function CoverDrop({ file, onChange }) {
           style={{ width: '100%', height: 180, objectFit: 'cover', display: 'block' }} />
       ) : (
         <div style={{ textAlign: 'center', padding: 24, color: 'var(--color-muted)', fontFamily: 'var(--font-body)' }}>
-          <div style={{ fontSize: 28, marginBottom: 8 }}>📷</div>
+          <div style={{ fontSize: 28, marginBottom: 8 }}></div>
           <div style={{ fontSize: 13 }}>Arrastra o haz clic para seleccionar la foto de portada</div>
           <div style={{ fontSize: 11, marginTop: 4 }}>Opcional — puedes añadirla después</div>
         </div>
@@ -144,6 +144,7 @@ export default function AdminCreateCabin() {
     bathrooms:       1,
     size_sqm:        20,
     price_per_night: '',
+    price_per_person: false,
     accent_color:    '#4a6650',
     is_available:    true,
     amenities_raw:   '',
@@ -193,8 +194,9 @@ export default function AdminCreateCabin() {
         capacity:        Number(form.capacity),
         bedrooms:        Number(form.bedrooms),
         bathrooms:       Number(form.bathrooms),
-        size_sqm:        Number(form.size_sqm),
+        size_sqm:        Number(form.size_sqm) || null,
         price_per_night: form.price_per_night,
+        price_per_person: form.price_per_person,
         accent_color:    form.accent_color,
         tint:            hexToTint(form.accent_color),
         is_available:    form.is_available,
@@ -307,6 +309,10 @@ export default function AdminCreateCabin() {
               <Field label="Precio por noche (COP)" required>
                 <input {...inp('price_per_night')} type="number" min="0" step="1000"
                   placeholder="ej: 390000" />
+                <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, marginTop: 10, cursor: 'pointer' }}>
+                  <input type="checkbox" checked={form.price_per_person} onChange={e => set('price_per_person', e.target.checked)} />
+                  El precio es por persona
+                </label>
               </Field>
 
               {/* Métricas */}

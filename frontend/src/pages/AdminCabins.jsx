@@ -25,7 +25,7 @@ export default function AdminCabins() {
           <div>
             <SectionEyebrow>Panel admin · Cabañas</SectionEyebrow>
             <h1 className="font-display" style={{ fontSize: 'clamp(32px, 4vw, 52px)', margin: '12px 0 0', letterSpacing: '-.02em' }}>
-              Gestionar <span className="font-display-i" style={{ color: 'var(--color-moss)' }}>cabañas</span>
+              Gestionar cabañas
             </h1>
           </div>
           <button
@@ -45,13 +45,13 @@ export default function AdminCabins() {
               <div key={c.id} className="rg-admin-cabin-row" style={{
                 background: 'var(--color-snow)',
                 border: '1px solid var(--color-bone)',
-                borderRadius: 20,
+                borderRadius: 8,
                 padding: 16,
                 overflow: 'hidden',
               }}>
                 {/* Cover thumb */}
                 <div style={{
-                  width: '100%', height: 90, borderRadius: 12, overflow: 'hidden',
+                  width: '100%', height: 90, borderRadius: 8, overflow: 'hidden',
                   background: 'var(--color-paper)',
                   flexShrink: 0,
                 }}>
@@ -59,18 +59,18 @@ export default function AdminCabins() {
                     <img src={c.main_image_url} alt={c.name}
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   ) : (
-                    <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-faint)', fontSize: 28 }}>🏕</div>
+                    <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-faint)', fontSize: 28 }}></div>
                   )}
                 </div>
 
                 {/* Info */}
                 <div>
                   <div className="font-display" style={{ fontSize: 20 }}>{c.name}</div>
-                  <div className="font-display-i" style={{ color: 'var(--color-moss)', fontSize: 13, marginTop: 2 }}>{c.tagline}</div>
+                  <div style={{ color: 'var(--color-muted)', fontSize: 13, marginTop: 2 }}>{c.tagline}</div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', marginTop: 8, fontSize: 12, color: 'var(--color-muted)', fontFamily: 'var(--font-body)' }}>
-                    <span>👥 {c.capacity} personas</span>
-                    <span>🛏 {c.bedrooms} {Number(c.bedrooms) === 1 ? 'cama' : 'camas'}</span>
-                    <span>💰 {fmtCOP(c.price_per_night)} / noche</span>
+                    <span>{c.capacity} personas</span>
+                    <span>{c.bedrooms} {Number(c.bedrooms) === 1 ? 'cama' : 'camas'}</span>
+                    <span>{fmtCOP(c.price_per_night)} {c.price_per_person ? 'por persona y noche' : 'por noche'}</span>
                     <span style={{ color: c.is_available ? 'var(--color-ok)' : 'var(--color-danger)' }}>
                       {c.is_available ? '✓ Disponible' : '✗ No disponible'}
                     </span>

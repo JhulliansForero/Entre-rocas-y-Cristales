@@ -11,7 +11,7 @@ import Footer from '../components/Footer'
 function StatCard({ label, value }) {
   return (
     <div className="card" style={{ padding: '20px 24px' }}>
-      <div style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '.12em', color: 'var(--color-faint)', fontFamily: 'var(--font-body)', fontWeight: 700, marginBottom: 10 }}>
+      <div style={{ fontSize: 10, color: 'var(--color-faint)', fontFamily: 'var(--font-body)', fontWeight: 700, marginBottom: 10 }}>
         {label}
       </div>
       <div className="font-display" style={{ fontSize: 28 }}>{value}</div>
@@ -69,7 +69,7 @@ export default function ManageReservations() {
           <div>
             <SectionEyebrow>Panel administrador</SectionEyebrow>
             <h1 className="font-display" style={{ fontSize: 'clamp(36px, 4vw, 52px)', margin: '12px 0 0' }}>
-              Gestión de <span className="font-display-i" style={{ color: 'var(--color-moss)' }}>reservas</span>
+              Gestión de reservas
             </h1>
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
@@ -101,13 +101,13 @@ export default function ManageReservations() {
         {/* Filter bar */}
         <div style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 220, position: 'relative' }}>
-            <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--color-faint)', fontSize: 14, pointerEvents: 'none' }}>🔍</span>
+            <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--color-faint)', fontSize: 14, pointerEvents: 'none' }}>⌕</span>
             <input
               type="text"
               className="input"
               value={search}
               onChange={e => { setSearch(e.target.value); setPage(1) }}
-              placeholder="Buscar por código o nombre…"
+              placeholder="Buscar por código, nombre, correo o teléfono…"
               style={{ paddingLeft: 38 }}
             />
           </div>
@@ -122,7 +122,7 @@ export default function ManageReservations() {
             onChange={e => { setCabinFilter(e.target.value); setPage(1) }}>
             <option value="">Todas las cabañas</option>
             {cabins.map(c => (
-              <option key={c.slug} value={c.slug}>{c.name}</option>
+              <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
         </div>
@@ -144,8 +144,7 @@ export default function ManageReservations() {
                       {['Código', 'Huésped', 'Cabaña', 'Check-in', 'Check-out', 'Total', 'Estado', ''].map(h => (
                         <th key={h} style={{
                           padding: '14px 16px', textAlign: 'left',
-                          fontSize: 10, fontWeight: 700, color: 'var(--color-faint)',
-                          textTransform: 'uppercase', letterSpacing: '.1em', whiteSpace: 'nowrap',
+                          fontSize: 10, fontWeight: 700, color: 'var(--color-faint)', whiteSpace: 'nowrap',
                         }}>{h}</th>
                       ))}
                     </tr>

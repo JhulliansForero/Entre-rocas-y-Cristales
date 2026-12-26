@@ -70,7 +70,7 @@ export default function AdminHeroImages() {
 
         {/* Header */}
         <div style={{ marginBottom: 40 }}>
-          <div style={{ fontSize: 11, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--color-bronze)', fontWeight: 600, marginBottom: 8 }}>
+          <div style={{ fontSize: 11, color: 'var(--color-bronze)', fontWeight: 600, marginBottom: 8 }}>
             Panel de administración
           </div>
           <h1 className="font-display" style={{ fontSize: 'clamp(32px,4vw,48px)', color: 'var(--color-bark)', margin: 0 }}>
@@ -83,8 +83,8 @@ export default function AdminHeroImages() {
         </div>
 
         {/* Alerts */}
-        {error   && <div style={{ background: 'rgba(184,57,43,.1)', border: '1px solid rgba(184,57,43,.2)', borderRadius: 12, padding: '12px 16px', color: 'var(--color-danger)', marginBottom: 20, fontSize: 14 }}>{error}</div>}
-        {success && <div style={{ background: 'rgba(74,119,40,.1)', border: '1px solid rgba(74,119,40,.2)', borderRadius: 12, padding: '12px 16px', color: 'var(--color-ok)', marginBottom: 20, fontSize: 14 }}>{success}</div>}
+        {error   && <div style={{ background: 'rgba(184,57,43,.1)', border: '1px solid rgba(184,57,43,.2)', borderRadius: 8, padding: '12px 16px', color: 'var(--color-danger)', marginBottom: 20, fontSize: 14 }}>{error}</div>}
+        {success && <div style={{ background: 'rgba(74,119,40,.1)', border: '1px solid rgba(74,119,40,.2)', borderRadius: 8, padding: '12px 16px', color: 'var(--color-ok)', marginBottom: 20, fontSize: 14 }}>{success}</div>}
 
         {/* Upload card */}
         <div className="card" style={{ padding: 28, marginBottom: 36 }}>
@@ -124,7 +124,7 @@ export default function AdminHeroImages() {
           </div>
         ) : sorted.length === 0 ? (
           <div className="card-soft" style={{ padding: 60, textAlign: 'center' }}>
-            <div style={{ fontSize: 40, marginBottom: 12 }}>🖼️</div>
+            <div style={{ fontSize: 40, marginBottom: 12 }}></div>
             <div className="font-display" style={{ fontSize: 22, marginBottom: 8 }}>Sin imágenes aún</div>
             <div style={{ color: 'var(--color-muted)', fontSize: 14 }}>Sube las primeras fotos para el hero.</div>
           </div>
@@ -145,7 +145,7 @@ export default function AdminHeroImages() {
                     position: 'absolute', top: 10, left: 10,
                     background: img.active ? 'rgba(74,119,40,.9)' : 'rgba(90,80,70,.8)',
                     color: '#fff', fontSize: 10, fontWeight: 700,
-                    padding: '3px 8px', borderRadius: 999, letterSpacing: '.06em', textTransform: 'uppercase',
+                    padding: '3px 8px', borderRadius: 999, 
                   }}>
                     {img.active ? 'Activa' : 'Oculta'}
                   </span>
@@ -155,7 +155,7 @@ export default function AdminHeroImages() {
                 <div style={{ padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                   {/* Orden */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <span style={{ fontSize: 11, color: 'var(--color-faint)', textTransform: 'uppercase', letterSpacing: '.06em' }}>Orden {img.order}</span>
+                    <span style={{ fontSize: 11, color: 'var(--color-faint)', }}>Orden {img.order}</span>
                     <button className="btn btn-icon btn-ghost" style={{ width: 28, height: 28 }}
                       onClick={() => handleOrder(img, -1)} title="Subir">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 15l-6-6-6 6"/></svg>

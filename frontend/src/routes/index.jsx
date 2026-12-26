@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 import MainLayout  from '../layouts/MainLayout'
@@ -22,9 +22,10 @@ import Register           from '../pages/Register'
 import Profile            from '../pages/Profile'
 
 function PrivateRoute({ children }) {
+  const { pathname, search } = useLocation()
   const { user, loading } = useAuth()
   if (loading) return null
-  return user ? children : <Navigate to="/login" replace />
+  return user ? children : <Navigate to="/login" replace state={{ from: pathname + search }} />
 }
 
 function AdminRoute({ children }) {
@@ -36,9 +37,10 @@ function AdminRoute({ children }) {
 }
 
 function GuestRoute({ children }) {
+  const { state } = useLocation()
   const { user, loading } = useAuth()
   if (loading) return null
-  return !user ? children : <Navigate to="/" replace />
+  return !user ? children : <Navigate to={state?.from ?? '/'} replace />
 }
 
 export default function AppRoutes() {

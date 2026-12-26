@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { getCabin } from '../services/cabins'
 import { createReservation } from '../services/reservations'
-import { fmtCOP, fmtDate, nightsBetween, calcTotal } from '../utils/format'
+import { fmtDate, nightsBetween } from '../utils/format'
+import { POLICIES } from '../config/hotel'
+import PriceBreakdown from '../components/PriceBreakdown'
 import CabinBadge from '../components/CabinBadge'
-import SectionEyebrow from '../components/SectionEyebrow'
 import Spinner from '../components/Spinner'
 
 export default function CreateReservation() {
@@ -14,7 +15,7 @@ export default function CreateReservation() {
   const cabinSlug = params.get('cabin')
   const checkIn   = params.get('check_in')
   const checkOut  = params.get('check_out')
-  const guests    = Number(params.get('guests') ?? 1)
+  const guests    = Number(params.get('guests')) || 1
 
   const [cabin,      setCabin]   = useState(null)
   const [loading,    setLoading] = useState(true)
@@ -38,7 +39,6 @@ export default function CreateReservation() {
   if (!cabin) return null
 
   const nights = nightsBetween(checkIn, checkOut)
-  const totals = calcTotal(Number(cabin.price_per_night), nights)
 
   async function handleConfirm() {
     setSub(true); setError('')
@@ -63,14 +63,13 @@ export default function CreateReservation() {
       <div style={{ maxWidth: 1100, margin: '0 auto', paddingTop: 56, paddingBottom: 80 }} className="rg-px">
 
         <div style={{ textAlign: 'center', marginBottom: 40 }}>
-          <SectionEyebrow>Paso final</SectionEyebrow>
           <h1 className="font-display" style={{ fontSize: 'clamp(36px, 4vw, 52px)', margin: '12px 0 0' }}>
-            Confirma tu <span className="font-display-i" style={{ color: 'var(--color-moss)' }}>reserva</span>
+            Confirma tu reserva
           </h1>
         </div>
 
         {error && (
-          <div style={{ marginBottom: 24, padding: '12px 16px', background: 'rgba(184,57,43,.08)', border: '1px solid rgba(184,57,43,.2)', borderRadius: 12, fontSize: 14, color: 'var(--color-danger)', fontFamily: 'var(--font-body)' }}>
+          <div style={{ marginBottom: 24, padding: '12px 16px', background: 'rgba(184,57,43,.08)', border: '1px solid rgba(184,57,43,.2)', borderRadius: 8, fontSize: 14, color: 'var(--color-danger)', fontFamily: 'var(--font-body)' }}>
             {error}
           </div>
         )}
@@ -85,7 +84,7 @@ export default function CreateReservation() {
               <CabinBadge cabin={cabin} size={100} />
               <div>
                 <div className="font-display" style={{ fontSize: 24 }}>{cabin.name}</div>
-                <div className="font-display-i" style={{ color: 'var(--color-moss)', fontSize: 14, marginTop: 2 }}>{cabin.tagline}</div>
+                <div style={{ color: 'var(--color-muted)', fontSize: 14, marginTop: 2 }}>{cabin.tagline}</div>
                 <div style={{ fontSize: 12, color: 'var(--color-muted)', fontFamily: 'var(--font-body)', marginTop: 6 }}>
                   {cabin.capacity} personas máx.
                 </div>
@@ -130,11 +129,11 @@ export default function CreateReservation() {
             </div>
 
             {/* Policies */}
-            <div style={{ background: 'var(--color-snow)', border: '1px solid var(--color-bone)', borderRadius: 16, padding: '16px 20px' }}>
+            <div style={{ background: 'var(--color-snow)', border: '1px solid var(--color-bone)', borderRadius: 8, padding: '16px 20px' }}>
               <div style={{ fontSize: 12, fontFamily: 'var(--font-body)', color: 'var(--color-muted)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {['Cancelación gratuita hasta 7 días antes del check-in', 'Check-in: 3:00 PM — Check-out: 11:00 AM', 'No mascotas · No fumar dentro de la cabaña'].map(p => (
+                {POLICIES.map(p => (
                   <div key={p} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                    <span style={{ color: 'var(--color-fern)', fontWeight: 700 }}>✓</span>
+                    <span style={{ color: 'var(--color-moss)', fontWeight: 700 }}>✓</span>
                     {p}
                   </div>
                 ))}
@@ -147,32 +146,11 @@ export default function CreateReservation() {
             <div className="card" style={{ padding: 28 }}>
               <h3 className="font-display" style={{ fontSize: 22, marginBottom: 22 }}>Resumen del pago</h3>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14, fontFamily: 'var(--font-body)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-muted)' }}>
-                  <span>{fmtCOP(cabin.price_per_night)} × {nights} noche{nights !== 1 ? 's' : ''}</span>
-                  <span>{fmtCOP(totals.subtotal)}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-muted)' }}>
-                  <span>Tarifa de limpieza</span>
-                  <span>{fmtCOP(totals.cleaning)}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-muted)' }}>
-                  <span>Impuestos (8%)</span>
-                  <span>{fmtCOP(totals.taxes)}</span>
-                </div>
-                <div style={{
-                  display: 'flex', justifyContent: 'space-between', fontWeight: 700,
-                  color: 'var(--color-ink)', fontSize: 16,
-                  borderTop: '1px solid var(--color-bone)', paddingTop: 14, marginTop: 4,
-                }}>
-                  <span>Total a pagar</span>
-                  <span>{fmtCOP(totals.total)}</span>
-                </div>
-              </div>
+              <PriceBreakdown cabin={cabin} nights={nights} guests={guests} totalLabel="Total a pagar" />
 
-              <div style={{ marginTop: 18, padding: '12px 14px', background: 'rgba(165, 130, 60, .08)', border: '1px solid rgba(165, 130, 60, .2)', borderRadius: 12, fontSize: 12, fontFamily: 'var(--font-body)', color: 'var(--color-bark)' }}>
+              <div style={{ marginTop: 18, padding: '12px 14px', background: 'rgba(165, 130, 60, .08)', border: '1px solid rgba(165, 130, 60, .2)', borderRadius: 8, fontSize: 12, fontFamily: 'var(--font-body)', color: 'var(--color-bark)' }}>
                 <strong style={{ display: 'block', marginBottom: 4 }}>Instrucciones de pago</strong>
-                El pago se realiza a la llegada o mediante transferencia bancaria. Recibirás los detalles en tu correo.
+                Aquí no se cobra nada todavía. Al confirmar te damos un código para coordinar el anticipo por WhatsApp.
               </div>
 
               <button
@@ -181,7 +159,7 @@ export default function CreateReservation() {
                 className="btn btn-primary btn-lg"
                 style={{ width: '100%', marginTop: 20 }}
               >
-                {submitting ? 'Procesando…' : 'Confirmar reserva →'}
+                {submitting ? 'Procesando…' : 'Confirmar reserva'}
               </button>
 
               <button

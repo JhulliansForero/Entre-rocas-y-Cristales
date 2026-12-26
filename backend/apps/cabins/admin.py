@@ -5,7 +5,7 @@ from .models import Cabin, CabinImage, HeroImage
 class CabinImageInline(admin.TabularInline):
     model  = CabinImage
     extra  = 1
-    fields = ["image", "caption", "order"]
+    fields = ["image", "image_url", "caption", "order"]
 
 
 @admin.register(Cabin)
@@ -22,10 +22,10 @@ class CabinAdmin(admin.ModelAdmin):
             "fields": ("id", "name", "short_name", "tagline", "description", "location")
         }),
         ("Capacidad y precio", {
-            "fields": ("capacity", "bedrooms", "bathrooms", "size_sqm", "price_per_night")
+            "fields": ("capacity", "bedrooms", "bathrooms", "size_sqm", "price_per_night", "price_per_person")
         }),
         ("Apariencia", {
-            "fields": ("main_image", "accent_color", "tint")
+            "fields": ("main_image", "photo_url", "accent_color", "tint", "order")
         }),
         ("Contenido", {
             "fields": ("amenities", "experiences")

@@ -1,6 +1,6 @@
 .PHONY: help up down build restart logs \
         shell-backend shell-db \
-        migrate collectstatic createsuperuser seed
+        migrate collectstatic createsuperuser seed tunnel deploy
 
 # ─── Ayuda ───────────────────────────────────────────────────
 help:
@@ -19,12 +19,19 @@ help:
 	@echo "  make migrate           Ejecutar migraciones Django"
 	@echo "  make collectstatic     Recopilar archivos estáticos"
 	@echo "  make createsuperuser   Crear usuario administrador"
-	@echo "  make seed              Cargar datos de ejemplo (cabañas)"
+	@echo "  make seed              Cargar los alojamientos y sus fotos"
+	@echo "  make tunnel            Abrir un enlace público temporal"
 	@echo ""
 
 # ─── Docker ──────────────────────────────────────────────────
 up:
-	docker compose up -d
+	@docker network inspect web-publica >/dev/null 2>&1 || docker network create web-publica
+	docker compose up -d --build
+
+# Enlace público temporal (https://….trycloudflare.com). Se cierra con Ctrl+C.
+tunnel:
+	docker run --rm --network web-publica cloudflare/cloudflared:latest \
+	  tunnel --no-autoupdate --url http://entre_rocas_nginx:80 --http-host-header localhost
 
 down:
 	docker compose down

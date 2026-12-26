@@ -1,9 +1,15 @@
+import secrets
 from datetime import date
 
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import validate_email
+from django.db import transaction
 from django.db.models import Count, Sum
 from django.db.models.functions import ExtractYear, TruncMonth
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, status, viewsets
+from rest_framework.fields import DecimalField
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -11,6 +17,8 @@ from rest_framework.views import APIView
 from apps.users.permissions import IsAdminRole, IsOwnerOrAdmin
 from .models import Reservation
 from .serializers import ReservationSerializer
+
+User = get_user_model()
 
 _MONTHS_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
               'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
@@ -20,101 +28,88 @@ class AdminReservationCreateView(APIView):
     """Creación manual de reserva por el admin (cliente sin cuenta / walk-in)."""
     permission_classes = [IsAuthenticated, IsAdminRole]
 
+    @transaction.atomic
     def post(self, request):
-        import secrets
-        from decimal import Decimal
-        from apps.users.models import User
-        from apps.cabins.models import Cabin
-
-        # ── Huésped ───────────────────────────────────────────────────────
-        guest_email = request.data.get('guest_email', '').strip().lower()
-        guest_name  = request.data.get('guest_name',  '').strip()
-        guest_phone = request.data.get('guest_phone', '').strip()
-
-        if not guest_email:
-            return Response({'guest_email': 'El email del huésped es obligatorio.'}, status=400)
-
-        parts = guest_name.split() if guest_name else []
-        first = parts[0] if parts else ''
-        last  = ' '.join(parts[1:]) if len(parts) > 1 else ''
-
-        user, created = User.objects.get_or_create(
-            email=guest_email,
-            defaults={
-                'first_name': first,
-                'last_name':  last,
-                'phone':      guest_phone,
-                'role':       User.ROLE_CLIENT,
-                'is_active':  True,
-            }
-        )
-        if created:
-            user.set_password(secrets.token_urlsafe(16))
-            user.save(update_fields=['password'])
-        elif guest_name and not user.first_name:
-            user.first_name = first
-            user.last_name  = last
-            user.save(update_fields=['first_name', 'last_name'])
-
-        # ── Cabaña ────────────────────────────────────────────────────────
-        cabin_id = request.data.get('cabin')
+        guest_email = str(request.data.get("guest_email", "")).strip().lower()
         try:
-            cabin = Cabin.objects.get(pk=cabin_id)
-        except (Cabin.DoesNotExist, TypeError):
-            return Response({'cabin': 'Cabaña no encontrada.'}, status=400)
-
-        # ── Fechas ────────────────────────────────────────────────────────
-        try:
-            check_in  = date.fromisoformat(request.data['check_in'])
-            check_out = date.fromisoformat(request.data['check_out'])
-        except (KeyError, ValueError):
-            return Response({'check_in': 'Fechas inválidas. Usa YYYY-MM-DD.'}, status=400)
-
-        if check_out <= check_in:
+            validate_email(guest_email)
+        except DjangoValidationError:
             return Response(
-                {'check_out': 'La salida debe ser posterior a la entrada.'},
-                status=400,
+                {"guest_email": "Escribe un email válido para el huésped."},
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # ── Precio ────────────────────────────────────────────────────────
-        nights = (check_out - check_in).days
-        total_price = cabin.price_per_night * nights
-        raw_price = request.data.get('total_price')
-        if raw_price:
-            try:
-                total_price = Decimal(str(raw_price))
-            except Exception:
-                pass
+        # Mismas reglas que una reserva normal: fechas, capacidad y cruces
+        serializer = ReservationSerializer(
+            data={
+                "cabin":          request.data.get("cabin"),
+                "check_in":       request.data.get("check_in"),
+                "check_out":      request.data.get("check_out"),
+                "guests_count":   request.data.get("guests_count", 1),
+                "status":         request.data.get("status", Reservation.STATUS_ACTIVE),
+                "payment_method": request.data.get("payment_method", ""),
+                "notes":          request.data.get("notes", ""),
+            },
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
 
-        # ── Crear reserva ─────────────────────────────────────────────────
-        reservation = Reservation.objects.create(
-            guest=user,
-            cabin=cabin,
-            check_in=check_in,
-            check_out=check_out,
-            guests_count=int(request.data.get('guests_count', 1)),
-            total_price=total_price,
-            status=request.data.get('status', Reservation.STATUS_ACTIVE),
-            notes=request.data.get('notes', ''),
-            payment_method=request.data.get('payment_method', ''),
+        extra = {}
+        raw_price = request.data.get("total_price")
+        if raw_price not in (None, ""):
+            extra["total_price"] = DecimalField(
+                max_digits=14, decimal_places=2, min_value=0
+            ).run_validation(raw_price)
+
+        extra["guest"] = self._get_guest(
+            guest_email,
+            str(request.data.get("guest_name", "")).strip(),
+            str(request.data.get("guest_phone", "")).strip(),
         )
-        return Response(
-            ReservationSerializer(reservation, context={'request': request}).data,
-            status=status.HTTP_201_CREATED,
-        )
+        serializer.save(**extra)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    @staticmethod
+    def _get_guest(email, name, phone):
+        first, _, last = name.partition(" ")
+        user = User.objects.filter(email=email).first()
+        if user is None:
+            # Contraseña aleatoria: el huésped aún no tiene acceso a la cuenta
+            return User.objects.create_user(
+                email, secrets.token_urlsafe(16),
+                first_name=first, last_name=last.strip(), phone=phone,
+            )
+        if name and not user.first_name:
+            user.first_name, user.last_name = first, last.strip()
+            user.save(update_fields=["first_name", "last_name"])
+        return user
 
 
 class ReservationViewSet(viewsets.ModelViewSet):
     serializer_class = ReservationSerializer
-    filter_backends  = [DjangoFilterBackend, filters.OrderingFilter]
+    filter_backends  = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    search_fields    = [
+        "reservation_id", "guest__first_name", "guest__last_name",
+        "guest__email", "guest__phone", "cabin__name",
+    ]
     filterset_fields = ["status", "cabin"]
     ordering_fields  = ["check_in", "check_out", "created_at", "total_price"]
     ordering         = ["-created_at"]
 
+    # La transacción mantiene bloqueada la cabaña entre la validación y el guardado
+    @transaction.atomic
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+
+    @transaction.atomic
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
+
     def get_queryset(self):
         user = self.request.user
         qs   = Reservation.objects.select_related("guest", "cabin")
-        if user.is_admin_role:
+        # ?mine=1: «Mis reservas» del perfil, también para un administrador
+        if user.is_admin_role and not self.request.query_params.get("mine"):
             return qs.all()
         return qs.filter(guest=user)
 
@@ -126,9 +121,9 @@ class ReservationViewSet(viewsets.ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         """Soft-cancel instead of hard delete."""
         reservation = self.get_object()
-        if reservation.status == Reservation.STATUS_CANCELLED:
+        if reservation.status != Reservation.STATUS_ACTIVE:
             return Response(
-                {"detail": "Esta reserva ya está cancelada."},
+                {"detail": "Solo se pueden cancelar reservas activas."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         reservation.status = Reservation.STATUS_CANCELLED
@@ -205,7 +200,7 @@ class AnalyticsView(APIView):
             }
             for row in annual_qs
         ]
-        years_available = sorted({row['yr'] for row in annual_qs}) or [date.today().year]
+        years_available = sorted({row['yr'] for row in annual_qs} | {selected_year})
 
         # ── Por cabaña (todos los tiempos) ───────────────────────────────
         cabin_qs = (
